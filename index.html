@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>老师点评</title>
+<style>
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --text: #16191d;
+  --muted: #5b6270;
+  --subtle: #868d9a;
+  --border: #e2e5ea;
+  --border-strong: #c9ced7;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --danger: #b91c1c;
+  --danger-foreground: #ffffff;
+  --track: #e6e9ee;
+  --ring: rgba(37, 99, 235, .18);
+  --star: #f5a623;
+  --d5: #16a34a;
+  --d4: #4ade80;
+  --d3: #facc15;
+  --d2: #fb923c;
+  --d1: #ef4444;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --surface: #171a20;
+    --surface-2: #20242c;
+    --text: #e9ebef;
+    --muted: #a2a9b6;
+    --subtle: #7c8492;
+    --border: #272c35;
+    --border-strong: #3a414f;
+    --primary: #6ea8ff;
+    --primary-foreground: #0a1220;
+    --danger: #f87171;
+    --danger-foreground: #2a0b0b;
+    --track: #2a303a;
+    --ring: rgba(110, 168, 255, .22);
+    --star: #fbbf24;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 18px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+.page { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; display: flex; flex-direction: column; gap: 20px; }
+.page > * { min-width: 0; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.top h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.top p { margin-top: 4px; }
+.text-xs { font-size: 12px; }
+.text-sm { font-size: 13px; }
+.text-muted { color: var(--muted); }
+.text-subtle { color: var(--subtle); }
+.text-danger { color: var(--danger); }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.text-end { text-align: right; }
+.font-medium { font-weight: 500; }
+.row { display: flex; align-items: center; gap: 8px; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.items-baseline { align-items: baseline; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-4 { gap: 16px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.overflow-x-auto { overflow-x: auto; }
+.divider { height: 1px; background: var(--border); border: 0; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.form-label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.form-control {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
+.form-control::placeholder { color: var(--subtle); }
+textarea.form-control { resize: vertical; min-height: 64px; }
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text);
+  transition: background .15s ease, opacity .15s ease;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: var(--primary); opacity: .9; }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn-danger { border-color: transparent; background: var(--danger); color: var(--danger-foreground); }
+.btn-danger:hover { background: var(--danger); opacity: .9; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; background: var(--surface-2); color: var(--muted); }
+.progress { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.progress-bar { height: 100%; background: var(--primary); border-radius: 999px; transition: width .12s ease; }
+.toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.search { flex: 1 1 220px; max-width: 420px; }
+.sorttabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-2); }
+.sortbtn { appearance: none; border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+.sortbtn[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 500; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.tcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color .15s ease;
+}
+.tcard:hover, .tcard:focus-visible { border-color: var(--primary); outline: none; }
+.tcard-score { font-size: 22px; font-weight: 600; line-height: 1.1; }
+.tcard-latest { line-height: 1.5; }
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  flex: 0 0 auto;
+}
+.avatar-lg { width: 52px; height: 52px; font-size: 20px; }
+.stars-mini { font-size: 12px; letter-spacing: 1px; line-height: 1; }
+.stars-line { font-size: 18px; letter-spacing: 2px; line-height: 1.2; }
+.st-on { color: var(--star); }
+.st-off { color: var(--track); }
+.big-score { font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; }
+.bar-row { display: flex; flex-direction: column; gap: 4px; }
+.dist-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+.dist-row .text-xs:last-child { text-align: right; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+@media (min-width: 820px) { .detail-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.dims { display: flex; flex-direction: column; gap: 10px; }
+.star-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.star-meta { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.stars { display: inline-flex; gap: 2px; flex: 0 0 auto; }
+.star { appearance: none; background: none; border: 0; padding: 0 2px; font-size: 24px; line-height: 1; cursor: pointer; color: var(--track); transition: color .12s ease; }
+.star.on { color: var(--star); }
+.star-val { flex: 0 0 48px; text-align: right; }
+.review { border-top: 1px solid var(--border); padding: 12px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.review-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.review-text { font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+.dlg { border: 1px solid var(--border); border-radius: 14px; padding: 20px; background: var(--surface); color: var(--text); width: min(420px, calc(100vw - 32px)); }
+.dlg::backdrop { background: rgba(0, 0, 0, .45); }
+.foot { text-align: center; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>老师点评</h1>
+      <p class="text-sm text-muted">学生匿名评价，公开可见 · 看看大家怎么评价这位老师</p>
+    </div>
+    <div class="row gap-2">
+      <button id="btn-add" class="btn btn-primary btn-sm" type="button">添加老师</button>
+    </div>
+  </header>
+
+  <div id="setup" class="card stack" hidden>
+    <h2>还差一步：配置后端地址</h2>
+    <p class="text-sm text-muted">这个页面要连接你的 Cloudflare Worker（见「部署说明」）。把 Worker 地址贴在下面，保存后就能用。</p>
+    <div class="row flex-wrap gap-2">
+      <input id="setup-url" class="form-control" style="flex:1 1 300px" type="url" placeholder="https://teacher-eval-api.xxx.workers.dev" autocomplete="off">
+      <button id="setup-save" class="btn btn-primary" type="button">保存并连接</button>
+    </div>
+    <span id="setup-hint" class="text-xs text-danger"></span>
+  </div>
+
+  <main id="view-list" class="stack">
+    <div class="toolbar">
+      <input id="q" class="form-control search" type="search" placeholder="搜索老师姓名或院系 / 课程" autocomplete="off">
+      <div class="sorttabs" id="sorttabs" role="group" aria-label="排序">
+        <button class="sortbtn" data-sort="avg" aria-pressed="true" type="button">评分最高</button>
+        <button class="sortbtn" data-sort="count" aria-pressed="false" type="button">评价最多</button>
+        <button class="sortbtn" data-sort="new" aria-pressed="false" type="button">最新收录</button>
+      </div>
+    </div>
+    <div id="cards" class="cards"></div>
+    <p id="list-empty" class="text-sm text-muted" hidden></p>
+  </main>
+
+  <main id="view-detail" class="stack" hidden>
+    <div class="row"><button id="btn-back" class="btn btn-ghost btn-sm" type="button">← 返回列表</button></div>
+    <div id="detail-head"></div>
+    <div class="detail-grid">
+      <div class="card stack" id="detail-stats"></div>
+      <div class="card stack" id="detail-write"></div>
+    </div>
+    <div class="card stack" id="detail-reviews"></div>
+    <div class="row"><button id="btn-del" class="btn btn-ghost btn-sm text-danger" type="button">删除这位老师</button></div>
+  </main>
+
+  <footer class="text-xs text-subtle foot">数据存放在 Cloudflare D1，所有人看到的是同一份评价。</footer>
+</div>
+
+<dialog id="dlg-add" class="dlg">
+  <form id="add-form" class="stack">
+    <h3>添加老师</h3>
+    <label class="form-label">管理口令<input id="ad-pass" class="form-control" type="password" maxlength="60" autocomplete="off"></label>
+    <label class="form-label">老师姓名<input id="ad-name" class="form-control" type="text" maxlength="30" autocomplete="off" placeholder="例如 王敏"></label>
+    <label class="form-label">院系 / 课程<input id="ad-dept" class="form-control" type="text" maxlength="50" autocomplete="off" placeholder="例如 商学院 · 管理学原理"></label>
+    <span id="ad-hint" class="text-xs text-danger"></span>
+    <div class="row gap-2"><button type="submit" class="btn btn-primary">添加</button><button type="button" class="btn btn-ghost" id="ad-cancel">取消</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-del" class="dlg">
+  <form id="del-form" class="stack">
+    <h3>删除老师</h3>
+    <p class="text-xs text-muted" id="del-desc">删除后这位老师及其全部评价都会被移除，不可恢复。</p>
+    <label class="form-label">管理口令<input id="del-pass" class="form-control" type="password" maxlength="60" autocomplete="off"></label>
+    <span id="del-hint" class="text-xs text-danger"></span>
+    <div class="row gap-2"><button type="submit" class="btn btn-danger">确认删除</button><button type="button" class="btn btn-ghost" id="del-cancel">取消</button></div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var DIMS = [
+    { k: 'att', label: '教学态度', desc: '认真负责，备课充分' },
+    { k: 'con', label: '教学内容', desc: '内容充实，重点突出' },
+    { k: 'met', label: '教学方法', desc: '讲解清晰，方式多样' },
+    { k: 'eff', label: '教学效果', desc: '听得懂，有收获' }
+  ];
+  var API_BASE = 'https://teacher-eval-api.rio-yunhao-li.workers.dev';
+  try {
+    var savedBase = localStorage.getItem('te_api_base');
+    if (savedBase) API_BASE = savedBase;
+  } catch (e) {}
+  API_BASE = String(API_BASE).replace(/\/+$/, '');
+
+  function apiReady() {
+    return API_BASE.indexOf('YOURNAME') < 0 && /^https?:\/\//.test(API_BASE);
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fmtTime(ts) {
+    var d = new Date(Number(ts) || 0);
+    function p(n) { return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function starsHtml(v) {
+    var n = Math.round(Number(v) || 0);
+    if (n < 0) n = 0;
+    if (n > 5) n = 5;
+    var s = '';
+    for (var i = 1; i <= 5; i += 1) s += '<span class="' + (i <= n ? 'st-on' : 'st-off') + '">★</span>';
+    return s;
+  }
+
+  var AVATAR_COLORS = ['#2563eb', '#0d9488', '#d97706', '#7c3aed', '#db2777', '#059669'];
+  function avatarColor(name) {
+    var s = String(name || '');
+    var sum = 0;
+    for (var i = 0; i < s.length; i += 1) sum += s.charCodeAt(i);
+    return AVATAR_COLORS[sum % AVATAR_COLORS.length];
+  }
+
+  function trunc(s, n) {
+    s = String(s || '');
+    return s.length > n ? s.slice(0, n) + '…' : s;
+  }
+
+  function reviewedMap() {
+    try { return JSON.parse(localStorage.getItem('te_reviewed') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function hasReviewed(id) { return Boolean(reviewedMap()[id]); }
+  function markReviewed(id) {
+    var m = reviewedMap();
+    m[id] = 1;
+    try { localStorage.setItem('te_reviewed', JSON.stringify(m)); } catch (e) {}
+  }
+
+  function api(path, opt) {
+    opt = opt || {};
+    var headers = {};
+    if (opt.body) headers['Content-Type'] = 'application/json';
+    if (opt.password) headers['X-Admin-Password'] = opt.password;
+    return fetch(API_BASE + path, {
+      method: opt.method || 'GET',
+      headers: headers,
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var data = {};
+        try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+        if (!res.ok) throw new Error(data.error || ('请求失败（' + res.status + '）'));
+        return data;
+      });
+    });
+  }
+
+  var viewList = $('view-list');
+  var viewDetail = $('view-detail');
+  var cardsEl = $('cards');
+  var emptyEl = $('list-empty');
+  var qInput = $('q');
+  var sortTabs = $('sorttabs');
+  var detailHead = $('detail-head');
+  var detailStats = $('detail-stats');
+  var detailWrite = $('detail-write');
+  var detailReviews = $('detail-reviews');
+  var setupBox = $('setup');
+  var dlgAdd = $('dlg-add');
+  var dlgDel = $('dlg-del');
+
+  var allTeachers = [];
+  var sortMode = 'avg';
+  var query = '';
+  var currentTeacherId = null;
+  var current = { att: 0, con: 0, met: 0, eff: 0 };
+
+  function cardHtml(t) {
+    var name = String(t.name || '');
+    var initial = name ? name.slice(0, 1) : '?';
+    var h = '';
+    h += '<article class="tcard" data-id="' + esc(t.id) + '" tabindex="0" role="button" aria-label="查看 ' + esc(name) + ' 的评价">';
+    h += '<div class="row justify-between items-start gap-2">';
+    h += '<div class="row gap-2 items-center" style="min-width:0">';
+    h += '<div class="avatar" style="background:' + avatarColor(name) + '">' + esc(initial) + '</div>';
+    h += '<div style="min-width:0"><div class="font-medium truncate">' + esc(name) + '</div><div class="text-xs text-subtle truncate">' + esc(t.dept || '未填写院系') + '</div></div>';
+    h += '</div>';
+    h += '<div class="text-end"><div class="tcard-score tabular-nums">' + (t.count ? Number(t.avg).toFixed(1) : '—') + '</div><div class="stars-mini">' + starsHtml(t.count ? t.avg : 0) + '</div></div>';
+    h += '</div>';
+    h += '<div class="text-xs text-muted">' + (t.count ? t.count + ' 条评价' : '暂无评价') + '</div>';
+    if (t.latest && t.latest.comment) {
+      h += '<div class="tcard-latest text-xs text-muted">“' + esc(trunc(t.latest.comment, 44)) + '”' + (t.latest.student ? ' — ' + esc(t.latest.student) : '') + '</div>';
+    }
+    h += '</article>';
+    return h;
+  }
+
+  function renderList() {
+    var q = query.trim().toLowerCase();
+    var arr = allTeachers.filter(function (t) {
+      if (!q) return true;
+      return (String(t.name) + ' ' + String(t.dept || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    arr.sort(function (a, b) {
+      if (sortMode === 'avg') {
+        var aa = a.count ? a.avg : -1;
+        var bb = b.count ? b.avg : -1;
+        if (bb !== aa) return bb - aa;
+        return (b.count || 0) - (a.count || 0);
+      }
+      if (sortMode === 'count') {
+        if ((b.count || 0) !== (a.count || 0)) return (b.count || 0) - (a.count || 0);
+        return (b.avg || 0) - (a.avg || 0);
+      }
+      return (b.created_at || 0) - (a.created_at || 0);
+    });
+    if (!arr.length) {
+      cardsEl.innerHTML = '';
+      emptyEl.hidden = false;
+      emptyEl.textContent = allTeachers.length ? '没有找到匹配的老师，换个关键词试试。' : '还没有老师。点右上角「添加老师」添加第一位。';
+      return;
+    }
+    emptyEl.hidden = true;
+    var h = '';
+    arr.forEach(function (t) { h += cardHtml(t); });
+    cardsEl.innerHTML = h;
+  }
+
+  function loadTeachers() {
+    if (!apiReady()) return Promise.resolve();
+    return api('/api/teachers').then(function (data) {
+      allTeachers = Array.isArray(data.teachers) ? data.teachers : [];
+      renderList();
+    }).catch(function (err) {
+      cardsEl.innerHTML = '<div class="card"><p class="text-sm text-danger">加载失败：' + esc(err.message) + '</p><p class="text-xs text-muted">请检查 Worker 地址是否正确、是否已部署。</p></div>';
+    });
+  }
+
+  function paintStars(k) {
+    var row = detailWrite.querySelector('.star-row[data-k="' + k + '"]');
+    if (!row) return;
+    var v = current[k];
+    var stars = row.querySelectorAll('.star');
+    for (var i = 0; i < stars.length; i += 1) {
+      var sv = Number(stars[i].getAttribute('data-v'));
+      stars[i].classList.toggle('on', sv <= v);
+    }
+    var valEl = row.querySelector('.star-val');
+    if (valEl) valEl.textContent = v ? v + ' 分' : '未评分';
+    var sum = 0;
+    var cnt = 0;
+    DIMS.forEach(function (d) {
+      if (current[d.k] > 0) { sum += current[d.k]; cnt += 1; }
+    });
+    var live = $('rv-live');
+    if (live) live.textContent = cnt ? (sum / cnt).toFixed(1) : '—';
+  }
+
+  function writeFormHtml() {
+    var h = '';
+    h += '<div class="text-sm font-medium">写评价</div>';
+    h += '<div class="dims">';
+    DIMS.forEach(function (d) {
+      h += '<div class="star-row" data-k="' + d.k + '">';
+      h += '<div class="star-meta"><span class="text-sm">' + d.label + '</span><span class="text-xs text-subtle">' + d.desc + '</span></div>';
+      h += '<div class="stars" role="group" aria-label="' + d.label + '">';
+      for (var v = 1; v <= 5; v += 1) h += '<button type="button" class="star" data-v="' + v + '" aria-label="' + v + ' 分">★</button>';
+      h += '</div><span class="star-val text-xs text-muted">未评分</span></div>';
+    });
+    h += '</div>';
+    h += '<label class="form-label">昵称（选填）<input id="rv-name" class="form-control" type="text" maxlength="20" placeholder="留空显示为「匿名」" autocomplete="off"></label>';
+    h += '<label class="form-label">评语（选填）<textarea id="rv-comment" class="form-control" maxlength="300" placeholder="说说这位老师上课怎么样"></textarea></label>';
+    h += '<div class="row flex-wrap items-center gap-2"><button id="rv-submit" class="btn btn-primary" type="button">发布评价</button><span class="text-xs text-muted">综合 <span class="tabular-nums" id="rv-live">—</span> / 5</span><span id="rv-hint" class="text-xs text-muted" aria-live="polite"></span></div>';
+    return h;
+  }
+
+  function renderDetail(data) {
+    var t = data.teacher;
+    var st = data.stats || { count: 0, avg: 0, dims: { att: 0, con: 0, met: 0, eff: 0 }, dist: [0, 0, 0, 0, 0] };
+    var has = st.count > 0;
+
+    var h = '';
+    h += '<div class="card stack">';
+    h += '<div class="row justify-between items-center flex-wrap gap-4">';
+    h += '<div class="row gap-4 items-center">';
+    h += '<div class="avatar avatar-lg" style="background:' + avatarColor(t.name) + '">' + esc(String(t.name || '?').slice(0, 1)) + '</div>';
+    h += '<div><h2>' + esc(t.name) + '</h2><div class="text-xs text-subtle">' + esc(t.dept || '未填写院系') + '</div></div>';
+    h += '</div>';
+    h += '<div class="row items-center gap-4">';
+    h += '<div class="text-end"><div class="big-score tabular-nums">' + (has ? Number(st.avg).toFixed(1) : '—') + '</div><div class="stars-line">' + starsHtml(has ? st.avg : 0) + '</div></div>';
+    h += '<div class="text-xs text-muted">' + (has ? st.count + ' 条评价' : '暂无评价') + '</div>';
+    h += '</div>';
+    h += '</div>';
+    h += '</div>';
+    detailHead.innerHTML = h;
+
+    var sh = '';
+    sh += '<div class="text-xs text-muted">各维度平均分</div>';
+    DIMS.forEach(function (d) {
+      var v = has ? Number(st.dims[d.k]) : 0;
+      sh += '<div class="bar-row"><div class="row justify-between text-xs"><span class="text-muted">' + d.label + '</span><span class="tabular-nums">' + (has ? v.toFixed(1) : '—') + '</span></div><div class="progress"><div class="progress-bar" style="width:' + (v / 5 * 100).toFixed(1) + '%"></div></div></div>';
+    });
+    sh += '<div class="divider"></div>';
+    sh += '<div class="text-xs text-muted">星级分布</div>';
+    for (var i = 5; i >= 1; i -= 1) {
+      var c = (st.dist && st.dist[i - 1]) || 0;
+      var pct = has ? (c / st.count * 100) : 0;
+      sh += '<div class="dist-row"><span class="text-xs text-muted tabular-nums">' + i + '★</span><div class="progress"><div class="progress-bar" style="width:' + pct.toFixed(1) + '%;background:var(--d' + i + ')"></div></div><span class="text-xs tabular-nums">' + c + ' 人</span></div>';
+    }
+    detailStats.innerHTML = sh;
+
+    if (hasReviewed(t.id)) {
+      detailWrite.innerHTML = '<div class="text-sm font-medium">写评价</div><p class="text-sm text-muted">你已经评价过这位老师了（同一浏览器只能评一次）。</p>';
+    } else {
+      detailWrite.innerHTML = writeFormHtml();
+    }
+
+    var rs = data.ratings || [];
+    var rh = '<div class="row items-center justify-between"><h2>全部评价</h2><span class="text-xs text-subtle">' + rs.length + ' 条</span></div>';
+    if (!rs.length) rh += '<p class="text-sm text-muted">还没有评价，来写第一条吧。</p>';
+    rs.forEach(function (r) {
+      rh += '<div class="review">';
+      rh += '<div class="review-meta"><span class="text-sm font-medium">' + esc(r.student || '匿名') + '</span>';
+      rh += '<span class="stars-mini">' + starsHtml(r.avg) + '</span>';
+      rh += '<span class="tag tabular-nums">' + Number(r.avg).toFixed(1) + '</span>';
+      rh += '<span class="text-xs text-subtle">' + esc(fmtTime(r.created_at)) + '</span></div>';
+      if (r.comment) rh += '<div class="review-text">' + esc(r.comment) + '</div>';
+      else rh += '<div class="review-text text-subtle">（未填写评语）</div>';
+      rh += '</div>';
+    });
+    detailReviews.innerHTML = rh;
+  }
+
+  function showDetail(id) {
+    viewList.hidden = true;
+    viewDetail.hidden = false;
+    detailHead.innerHTML = '<div class="card"><p class="text-sm text-muted">加载中…</p></div>';
+    detailStats.innerHTML = '';
+    detailWrite.innerHTML = '';
+    detailReviews.innerHTML = '';
+    current = { att: 0, con: 0, met: 0, eff: 0 };
+    api('/api/teachers/' + encodeURIComponent(id)).then(function (data) {
+      renderDetail(data);
+    }).catch(function (err) {
+      detailHead.innerHTML = '<div class="card"><p class="text-sm text-danger">' + esc(err.message) + '</p></div>';
+    });
+  }
+
+  function route() {
+    var m = location.hash.match(/^#\/t\/(.+)$/);
+    if (m) {
+      currentTeacherId = decodeURIComponent(m[1]);
+      showDetail(currentTeacherId);
+    } else {
+      currentTeacherId = null;
+      viewDetail.hidden = true;
+      viewList.hidden = false;
+      loadTeachers();
+    }
+  }
+
+  cardsEl.addEventListener('click', function (e) {
+    var card = e.target.closest('.tcard');
+    if (!card) return;
+    location.hash = '#/t/' + encodeURIComponent(card.getAttribute('data-id'));
+  });
+  cardsEl.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest('.tcard');
+    if (!card) return;
+    e.preventDefault();
+    location.hash = '#/t/' + encodeURIComponent(card.getAttribute('data-id'));
+  });
+  $('btn-back').addEventListener('click', function () { location.hash = ''; });
+  window.addEventListener('hashchange', route);
+
+  qInput.addEventListener('input', function () { query = qInput.value; renderList(); });
+  sortTabs.addEventListener('click', function (e) {
+    var btn = e.target.closest('.sortbtn');
+    if (!btn) return;
+    sortMode = btn.getAttribute('data-sort') || 'avg';
+    var all = sortTabs.querySelectorAll('.sortbtn');
+    for (var i = 0; i < all.length; i += 1) all[i].setAttribute('aria-pressed', String(all[i] === btn));
+    renderList();
+  });
+
+  detailWrite.addEventListener('click', function (e) {
+    var star = e.target.closest('.star');
+    if (star) {
+      var row = star.closest('.star-row');
+      if (!row) return;
+      var k = row.getAttribute('data-k');
+      if (!(k in current)) return;
+      current[k] = Number(star.getAttribute('data-v')) || 0;
+      paintStars(k);
+      var h0 = $('rv-hint');
+      if (h0) h0.textContent = '';
+      return;
+    }
+    var btn = e.target.closest('#rv-submit');
+    if (!btn) return;
+    var hint = $('rv-hint');
+    var missing = DIMS.filter(function (d) { return !current[d.k]; });
+    if (missing.length) {
+      hint.textContent = '还有 ' + missing.length + ' 个维度没打分：' + missing.map(function (d) { return d.label; }).join('、');
+      return;
+    }
+    btn.disabled = true;
+    hint.textContent = '发布中…';
+    var nameEl = $('rv-name');
+    var commentEl = $('rv-comment');
+    api('/api/ratings', {
+      method: 'POST',
+      body: {
+        teacherId: currentTeacherId,
+        student: nameEl ? nameEl.value : '',
+        comment: commentEl ? commentEl.value : '',
+        att: current.att,
+        con: current.con,
+        met: current.met,
+        eff: current.eff
+      }
+    }).then(function () {
+      markReviewed(currentTeacherId);
+      showDetail(currentTeacherId);
+    }).catch(function (err) {
+      btn.disabled = false;
+      hint.textContent = '发布失败：' + err.message;
+    });
+  });
+
+  $('btn-add').addEventListener('click', function () {
+    $('ad-hint').textContent = '';
+    if (!dlgAdd.open) dlgAdd.showModal();
+  });
+  $('ad-cancel').addEventListener('click', function () { dlgAdd.close(); });
+  $('add-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var hint = $('ad-hint');
+    var pass = $('ad-pass').value;
+    var name = $('ad-name').value.trim();
+    var dept = $('ad-dept').value.trim();
+    if (!pass) { hint.textContent = '请填写管理口令'; return; }
+    if (!name) { hint.textContent = '请填写老师姓名'; return; }
+    hint.textContent = '提交中…';
+    api('/api/teachers', { method: 'POST', body: { password: pass, name: name, dept: dept } }).then(function () {
+      dlgAdd.close();
+      $('ad-pass').value = '';
+      $('ad-name').value = '';
+      $('ad-dept').value = '';
+      loadTeachers();
+    }).catch(function (err) {
+      hint.textContent = err.message;
+    });
+  });
+
+  $('btn-del').addEventListener('click', function () {
+    if (!currentTeacherId) return;
+    $('del-hint').textContent = '';
+    $('del-pass').value = '';
+    if (!dlgDel.open) dlgDel.showModal();
+  });
+  $('del-cancel').addEventListener('click', function () { dlgDel.close(); });
+  $('del-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var hint = $('del-hint');
+    var pass = $('del-pass').value;
+    if (!pass) { hint.textContent = '请填写管理口令'; return; }
+    hint.textContent = '删除中…';
+    api('/api/teachers/' + encodeURIComponent(currentTeacherId), { method: 'DELETE', password: pass }).then(function () {
+      dlgDel.close();
+      location.hash = '';
+      loadTeachers();
+    }).catch(function (err) {
+      hint.textContent = err.message;
+    });
+  });
+
+  $('setup-save').addEventListener('click', function () {
+    var v = $('setup-url').value.trim().replace(/\/+$/, '');
+    if (!/^https?:\/\//.test(v)) { $('setup-hint').textContent = '地址要以 https:// 开头'; return; }
+    try { localStorage.setItem('te_api_base', v); } catch (e) {}
+    location.reload();
+  });
+
+  if (!apiReady()) {
+    setupBox.hidden = false;
+    viewList.hidden = true;
+    viewDetail.hidden = true;
+  } else {
+    setupBox.hidden = true;
+    route();
+  }
+})();
+</script>
+</body>
+</html>
